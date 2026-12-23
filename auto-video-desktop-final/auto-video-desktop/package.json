@@ -1,0 +1,64 @@
+{
+  "name": "auto-video-desktop",
+  "version": "1.0.0",
+  "description": "Aplikasi Desktop Mesin Video Otomatis (Link Berita / Topik → MP4 Bersuara, 100% tanpa Python)",
+  "main": "electron/main.mjs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/server.mjs",
+    "desktop": "electron .",
+    "studio": "remotion studio src/index.ts",
+    "make": "node scripts/pipeline.mjs",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg"
+  },
+  "build": {
+    "appId": "com.autovideomachine.app",
+    "productName": "Auto Video Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "asarUnpack": [
+      "node_modules/ffprobe-static/**/*"
+    ],
+    "files": [
+      "electron/**/*",
+      "scripts/**/*",
+      "public/**/*",
+      "src/**/*",
+      "remotion.config.ts",
+      "tsconfig.json",
+      "package.json"
+    ],
+    "win": {
+      "target": ["nsis"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "target": ["dmg"]
+    }
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@remotion/cli": "^4.0.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "ffprobe-static": "^3.1.0",
+    "msedge-tts": "^2.1.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.0",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.7.0"
+  }
+}

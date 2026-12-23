@@ -1,0 +1,40 @@
+{
+  "title": "3 Tips Fokus Kerja Tanpa Distraksi",
+  "format": "9:16",
+  "fps": 30,
+  "accentColor": "#22C55E",
+  "scenes": [
+    {
+      "id": 0,
+      "headline": "Susah Fokus Kerja?",
+      "narration": "Sering kerja lama tapi tugas tetap tidak selesai? Coba tiga tips fokus ini.",
+      "visualQuery": "focused worker desk laptop",
+      "durationSec": 4.2,
+      "mediaType": "none"
+    },
+    {
+      "id": 1,
+      "headline": "Jauhkan HP 25 Menit",
+      "narration": "Pertama, jauhkan ponsel dari meja selama dua puluh lima menit penuh tanpa notifikasi.",
+      "visualQuery": "minimalist desk smartphone off",
+      "durationSec": 4.8,
+      "mediaType": "none"
+    },
+    {
+      "id": 2,
+      "headline": "Satu Tugas Utama",
+      "narration": "Kedua, tulis satu prioritas terbesar hari ini dan selesaikan sebelum membuka chat.",
+      "visualQuery": "notebook pen checklist planning",
+      "durationSec": 4.5,
+      "mediaType": "none"
+    },
+    {
+      "id": 3,
+      "headline": "Save & Follow",
+      "narration": "Simpan video ini biar nggak lupa, dan follow untuk tips produktivitas lainnya.",
+      "visualQuery": "happy productive creator workspace",
+      "durationSec": 4.0,
+      "mediaType": "none"
+    }
+  ]
+}

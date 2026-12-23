@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto Video Studio</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: #0b0f17;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 580px;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+    h1 { margin: 0 0 4px; font-size: 21px; }
+    .sub { margin: 0; color: #94a3b8; font-size: 12px; }
+    .gear-btn {
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #0f172a;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      margin-bottom: 16px;
+    }
+    .tab {
+      padding: 10px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active { background: #22c55e; color: #052e16; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+      font-size: 13px;
+      margin-bottom: 14px;
+      font-family: inherit;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      border: 0;
+      border-radius: 12px;
+      background: #22c55e;
+      color: #052e16;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .submit-btn:disabled { opacity: 0.6; cursor: wait; }
+    .status {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      font-size: 12px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      display: none;
+    }
+    .result { margin-top: 16px; display: none; }
+    video { width: 100%; border-radius: 14px; background: #000; max-height: 400px; }
+    .dl {
+      display: block;
+      margin-top: 10px;
+      text-align: center;
+      padding: 12px;
+      border-radius: 12px;
+      background: #1e293b;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .hidden { display: none; }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 20;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .modal h2 { margin: 0 0 6px; font-size: 16px; }
+    .modal p { margin: 0 0 16px; font-size: 12px; color: #94a3b8; }
+    .modal-actions { display: flex; gap: 8px; }
+    .btn-sec {
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div>
+        <h1>Auto Video Studio</h1>
+        <p class="sub" id="keyBadge">Memeriksa pengaturan API Key...</p>
+      </div>
+      <button id="btnSettings" class="gear-btn" type="button">⚙ Pengaturan</button>
+    </div>
+
+    <div class="tabs">
+      <button id="tabNews" class="tab active" type="button">📰 Dari Link Berita</button>
+      <button id="tabTopic" class="tab" type="button">✍️ Dari Topik</button>
+    </div>
+
+    <div id="newsBox">
+      <label for="url">Tempel Link Berita (URL)</label>
+      <input id="url" type="url" placeholder="https://contoh-berita.com/artikel-terbaru" />
+      <label for="articleText">Atau tempel teks berita (opsional jika situs diblokir)</label>
+      <textarea id="articleText" rows="3" placeholder="Kosongkan jika link bisa diambil otomatis..."></textarea>
+    </div>
+
+    <div id="topicBox" class="hidden">
+      <label for="topic">Judul / Topik Video</label>
+      <input id="topic" type="text" placeholder="Contoh: 3 Kesalahan Pemula Saat Jualan di TikTok" />
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="format">Format</label>
+        <select id="format">
+          <option value="9:16">9:16 (Reels / TikTok / Shorts)</option>
+          <option value="16:9">16:9 (YouTube Landscape)</option>
+        </select>
+      </div>
+      <div>
+        <label for="voice">Suara Narator (Indonesia)</label>
+        <select id="voice">
+          <option value="id-ID-ArdiNeural">Ardi (Pria)</option>
+          <option value="id-ID-GadisNeural">Gadis (Wanita)</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="btn" class="submit-btn">Buat Video MP4 Otomatis</button>
+
+    <div id="status" class="status"></div>
+
+    <div id="result" class="result">
+      <video id="preview" controls></video>
+      <a id="download" class="dl" download>⬇ Simpan MP4</a>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Customers never touch .env!) -->
+  <div id="settingsModal" class="modal-bg">
+    <div class="modal">
+      <h2>Pengaturan API Key</h2>
+      <p>Isi sekali saja. Tersimpan otomatis di komputermu tanpa perlu edit file .env.</p>
+      <label for="sGeminiKey">Gemini API Key (wajib, gratis di Google AI Studio)</label>
+      <input id="sGeminiKey" type="password" placeholder="AIza..." />
+      <label for="sGeminiModel">Model Gemini</label>
+      <input id="sGeminiModel" type="text" value="gemini-2.5-flash" />
+      <label for="sPexelsKey">Pexels API Key (opsional untuk foto otomatis)</label>
+      <input id="sPexelsKey" type="password" placeholder="Kosongkan jika tidak dipakai" />
+      <div class="modal-actions">
+        <button id="btnSaveSettings" class="submit-btn" style="flex:1;" type="button">Simpan</button>
+        <button id="btnCloseSettings" class="btn-sec" type="button">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let mode = 'news';
+    const tabNews = document.getElementById('tabNews');
+    const tabTopic = document.getElementById('tabTopic');
+    const newsBox = document.getElementById('newsBox');
+    const topicBox = document.getElementById('topicBox');
+    const btn = document.getElementById('btn');
+    const statusEl = document.getElementById('status');
+    const resultEl = document.getElementById('result');
+    const preview = document.getElementById('preview');
+    const download = document.getElementById('download');
+    const modal = document.getElementById('settingsModal');
+    const keyBadge = document.getElementById('keyBadge');
+
+    async function refreshSettings() {
+      try {
+        const res = await fetch('/api/settings');
+        const s = await res.json();
+        document.getElementById('sGeminiModel').value = s.geminiModel || 'gemini-2.5-flash';
+        keyBadge.textContent = s.hasGeminiKey
+          ? `✅ Siap dipakai (${s.geminiModel})`
+          : '⚠️ Klik "⚙ Pengaturan" untuk isi Gemini API Key';
+      } catch {
+        keyBadge.textContent = 'Link Berita / Topik → MP4';
+      }
+    }
+
+    document.getElementById('btnSettings').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('btnCloseSettings').addEventListener('click', () => modal.classList.remove('open'));
+    document.getElementById('btnSaveSettings').addEventListener('click', async () => {
+      const payload = {
+        geminiApiKey: document.getElementById('sGeminiKey').value.trim(),
+        geminiModel: document.getElementById('sGeminiModel').value.trim(),
+        pexelsApiKey: document.getElementById('sPexelsKey').value.trim(),
+      };
+      await fetch('/api/settings', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload),
+      });
+      modal.classList.remove('open');
+      refreshSettings();
+    });
+
+    tabNews.addEventListener('click', () => {
+      mode = 'news';
+      tabNews.classList.add('active');
+      tabTopic.classList.remove('active');
+      newsBox.classList.remove('hidden');
+      topicBox.classList.add('hidden');
+    });
+
+    tabTopic.addEventListener('click', () => {
+      mode = 'topic';
+      tabTopic.classList.add('active');
+      tabNews.classList.remove('active');
+      topicBox.classList.remove('hidden');
+      newsBox.classList.add('hidden');
+    });
+
+    btn.addEventListener('click', async () => {
+      const format = document.getElementById('format').value;
+      const voice = document.getElementById('voice').value;
+      const payload = { format, voice };
+
+      if (mode === 'news') {
+        const url = document.getElementById('url').value.trim();
+        const articleText = document.getElementById('articleText').value.trim();
+        if (!url && !articleText) {
+          statusEl.style.display = 'block';
+          statusEl.textContent = 'Tempel link berita atau teks artikelnya terlebih dahulu.';
+          return;
+        }
+        if (articleText) payload.articleText = articleText;
+        else payload.url = url;
+      } else {
+        const topic = document.getElementById('topic').value.trim();
+        if (!topic) {
+          statusEl.style.display = 'block';
+          statusEl.textContent = 'Isi judul / topik video terlebih dahulu.';
+          return;
+        }
+        payload.topic = topic;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Sedang membuat video (30–90 detik)...';
+      statusEl.style.display = 'block';
+      statusEl.textContent = 'Memproses: Ekstrak Berita → Naskah Gemini → Voice Over → Render MP4...';
+      resultEl.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Terjadi kesalahan');
+
+        statusEl.textContent = (data.logs || []).join('\n');
+        if (data.videoUrl) {
+          const urlOut = data.videoUrl + '?t=' + Date.now();
+          preview.src = urlOut;
+          download.href = urlOut;
+          resultEl.style.display = 'block';
+        }
+      } catch (err) {
+        statusEl.textContent = 'Gagal: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Buat Video MP4 Otomatis';
+      }
+    });
+
+    refreshSettings();
+  </script>
+</body>
+</html>
